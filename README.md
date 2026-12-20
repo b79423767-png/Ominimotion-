@@ -1,3 +1,54 @@
+# Ominimotion Studio 1.1 — servidor MCP para o celular
+
+Peça à IA no chat e receba a composição no aplicativo, sem computador ligado.
+
+## Conectar
+
+1. Instale o APK 1.1 e abra **Conectar IA**.
+2. Toque **Ativar conexão com IA**. O projeto atual será enviado à nuvem.
+3. Copie a URL privada gerada.
+4. Na IA escolhida, adicione um servidor MCP remoto com essa URL completa. Se pedir autenticação, escolha **Sem autenticação adicional**: a URL já contém uma credencial exclusiva.
+5. Selecione esse conector no chat e peça a animação. Volte ao app com internet; a sincronização acontece a cada 8 segundos enquanto ele está visível.
+
+Exemplo: “Leia a cena. Crie um círculo roxo e anime ele da esquerda para a direita em 3 segundos”. A IA precisa de suporte a MCP remoto com ferramentas de escrita; plano, aplicativo e permissões podem limitar essa opção. Criar o conector não adiciona automaticamente ferramentas a esta conversa nem libera funções que o provedor não oferece.
+
+**A URL privada concede leitura e edição do projeto.** Compartilhe apenas com a IA escolhida. **Gerar outra URL** invalida a antiga; **Revogar acesso** bloqueia a IA. Conexões diferentes são isoladas e a credencial administrativa do telefone nunca é enviada à IA.
+
+Página do serviço: https://ominimotion-mcp.vercel.app
+
+## O que a IA consegue fazer
+
+`get_scene`, `get_connection_status`, `create_project`, `add_layer`, `update_layer`, `set_keyframes`, `remove_layer`.
+
+A IA monta motion graphics 2D usando formas, desenhos vetoriais, texto e keyframes. O servidor grava a composição na nuvem; o app baixa ao abrir. Não é um gerador de vídeo fotorealista, um motor 3D, nem uma IA embutida no APK. Renderização/exportação continuam no aplicativo (PNG/WebM, sem áudio).
+
+## Dados e limites
+
+- Armazenamento privado Vercel Blob; somente o projeto que você conectar é enviado.
+- Projetos de até 1 MB na nuvem; até 200 camadas e 18.000 quadros, conforme o formato existente. Projetos locais maiores continuam locais.
+- Retenção de 30 dias após a última atualização. Salve uma cópia `.omni` dos trabalhos importantes.
+- Máximo de 50 conexões nesta implantação pessoal. O plano de hospedagem pode impor cotas e pausar o serviço ao atingi-las.
+- Concorrência protegida por ETag e revisão: uma edição antiga não sobrescreve silenciosamente uma revisão nova. Conflitos locais ficam no histórico e em **Restaurar cópia de conflito**.
+- O telefone precisa abrir o app para mostrar a mudança. A IA pode editar a composição na nuvem enquanto ele está fechado.
+- APK de desenvolvimento, Android 9+, não publicado na Play Store. Se a instalação anterior impedir a atualização por diferença de assinatura, exporte seus projetos antes de removê-la.
+
+## Implantação e testes
+
+O serviço está em `cloud/`, usa Node.js 22 e `@vercel/blob`, e se conecta a um Blob store **privado**. O segredo do armazenamento é fornecido somente no ambiente da Vercel. Não está no APK nem no repositório.
+
+`POST /device`: cadastro e sincronização autenticada do aplicativo. `POST /mcp/<credencial>`: servidor Streamable HTTP; JSON-RPC, initialize, tools/list, tools/call e versões 2025. Também aceita metadados 2026-07-28. Não há OAuth neste conector; a autorização é por URL privada individual e revogável. Não envie a URL a logs, issues ou arquivos públicos.
+
+```sh
+node --test tests/*.test.mjs
+cd cloud && npm ci && npm run build
+```
+
+O workflow compila o APK e testa a interface em Chrome. As fontes do editor são copiadas para os assets do APK antes de compilar. O teste `tests/cloud.test.mjs` verifica controle remoto, isolamento das credenciais, revogação, edição concorrente e limites do projeto. A criação de uma conexão e as ferramentas MCP devem ser verificadas na implantação HTTPS antes da entrega.
+
+---
+
+## Documentação da base 1.0 (editor e servidor local opcional)
+
 # Ominimotion Studio 1.0
 
 Editor 2D de motion graphics para Android 9+ e computador. Interface em português. Esta é uma primeira versão funcional, não um substituto completo do Blender, Toon Boom ou After Effects.

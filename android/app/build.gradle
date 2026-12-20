@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.ominimotion.studio'
  compileSdk 35
- defaultConfig { applicationId 'com.ominimotion.studio'; minSdk 28; targetSdk 35; versionCode 2; versionName '1.0' }
+ defaultConfig { applicationId 'com.ominimotion.studio'; minSdk 28; targetSdk 35; versionCode 3; versionName '1.1' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }

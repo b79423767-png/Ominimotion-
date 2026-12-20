@@ -1,7 +1,7 @@
 name: Ominimotion APK
 on:
   push:
-    paths: ['android/**', 'studio/**', 'tests/**', '.github/workflows/ominimotion-apk.yml']
+    paths: ['android/**', 'studio/**', 'cloud/**', 'tests/**', '.github/workflows/ominimotion-apk.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
           name: Ominimotion-interface-tests
           path: /tmp/omini-*.png
           if-no-files-found: ignore
-      - run: cp studio/index.html studio/style.css studio/app.mjs studio/engine.mjs studio/mcp.mjs android/app/src/main/assets/
+      - run: cp studio/index.html studio/style.css studio/*.mjs android/app/src/main/assets/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -43,6 +43,6 @@ jobs:
       - run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Ominimotion-Studio-1.0-APK
+          name: Ominimotion-Studio-1.1-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

@@ -1,0 +1,1 @@
+{"version":2,"functions":{"api/gateway.mjs":{"maxDuration":30}},"rewrites":[{"source":"/mcp/:credential","destination":"/api/gateway?route=mcp&credential=:credential"},{"source":"/device","destination":"/api/gateway?route=device"}]}
