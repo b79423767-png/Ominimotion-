@@ -1,0 +1,49 @@
+{
+  "name": "ominimotion-desktop",
+  "version": "1.1.1",
+  "description": "Editor de animação 2D com servidor MCP na nuvem",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare": "node prepare.cjs",
+    "start": "electron .",
+    "dist": "node prepare.cjs && electron-builder --win portable --x64 --publish never"
+  },
+  "keywords": [],
+  "author": "OmniMotion",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "private": true,
+  "build": {
+    "appId": "com.ominimotion.desktop",
+    "productName": "OmniMotion Studio",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "smoke.cjs",
+      "editor/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Ominimotion-Studio-1.1.1-Windows-x64.exe"
+    },
+    "portable": {
+      "requestExecutionLevel": "user"
+    }
+  }
+}

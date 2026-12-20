@@ -1,0 +1,44 @@
+name: Ominimotion Windows EXE
+on:
+  push:
+    paths: ['desktop/**', 'studio/**', '.github/workflows/ominimotion-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Build Windows portable
+        run: npm run dist
+      - name: Test packaged application on Windows
+        shell: pwsh
+        run: |
+          $app = Join-Path $PWD 'dist/win-unpacked/OmniMotion Studio.exe'
+          $proc = Start-Process -FilePath $app -ArgumentList '--smoke-test' -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "Teste do aplicativo falhou: $($proc.ExitCode)" }
+          if (!(Test-Path dist/windows-smoke.json)) { throw 'Relatório do teste ausente' }
+          Get-Content dist/windows-smoke.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ominimotion-Studio-Windows-x64
+          path: desktop/dist/*.exe
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ominimotion-Windows-tests
+          path: |
+            desktop/dist/windows-smoke.json
+            desktop/dist/windows-smoke.png
+          if-no-files-found: ignore

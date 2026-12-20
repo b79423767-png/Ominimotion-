@@ -4,3 +4,5 @@ android/**/build/
 *.omni
 *.omni.tmp
 .env
+desktop/editor/
+desktop/dist/
