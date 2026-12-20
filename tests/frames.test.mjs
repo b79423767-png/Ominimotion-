@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {demo,celAt,ensureCel,insertFrame,deleteFrame,validate} from '../studio/engine.mjs';
+const stroke=()=>({tool:'brush',color:'#ffffff',size:8,opacity:1,points:[[20,30],[80,90]]});
+test('held drawings are cloned independently when edited on another frame',()=>{const s=demo();ensureCel(s,0).strokes.push(stroke());assert.equal(celAt(s,5).frame,0);ensureCel(s,5).strokes[0].points[0][0]=100;assert.equal(celAt(s,0).strokes[0].points[0][0],20);assert.equal(celAt(s,5).strokes[0].points[0][0],100);validate(s);});
+test('insert blank/duplicate shifts drawings and motion keys; deletion preserves following exposure',()=>{const s=demo();ensureCel(s,0).strokes.push(stroke());insertFrame(s,1,0);assert.equal(s.duration,151);assert.equal(s.layers[0].keys[1].frame,61);assert.deepEqual(celAt(s,1).strokes,celAt(s,0).strokes);insertFrame(s,1);assert.equal(celAt(s,1).strokes.length,0);assert.equal(celAt(s,2).strokes.length,1);deleteFrame(s,1);assert.equal(celAt(s,1).strokes.length,1);deleteFrame(s,0);assert.equal(celAt(s,0).strokes.length,1);validate(s);});
+test('rejects malformed drawings and frame indexes and protects final frame',()=>{const s=demo();ensureCel(s,0).strokes.push(stroke());s.cels[0].strokes[0].points[0][0]=NaN;assert.throws(()=>validate(s));s.cels[0].strokes[0]=stroke();s.cels[0].frame=-1;assert.throws(()=>validate(s));assert.throws(()=>deleteFrame({...demo(),duration:1},0));});

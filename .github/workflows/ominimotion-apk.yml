@@ -43,6 +43,6 @@ jobs:
       - run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Ominimotion-Studio-1.1-APK
+          name: Ominimotion-Studio-2.0-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
