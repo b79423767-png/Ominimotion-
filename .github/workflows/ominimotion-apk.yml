@@ -1,13 +1,33 @@
 name: Ominimotion APK
 on:
   push:
-    paths: ['android/**', '.github/workflows/ominimotion-apk.yml']
+    paths: ['android/**', 'studio/**', 'tests/**', '.github/workflows/ominimotion-apk.yml']
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - name: Browser tests
+        run: |
+          npm install --prefix /tmp/omini-ui --no-audit --no-fund playwright@1.58.2
+          OMINI_PROJECT=/tmp/omini-ci.omni node studio/server.mjs >/tmp/omini-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          NODE_PATH=/tmp/omini-ui/node_modules CHROMIUM_PATH=/usr/bin/google-chrome node tests/ui.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ominimotion-interface-tests
+          path: /tmp/omini-*.png
+          if-no-files-found: ignore
+      - run: cp studio/index.html studio/style.css studio/app.mjs studio/engine.mjs studio/mcp.mjs android/app/src/main/assets/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -19,6 +39,6 @@ jobs:
       - run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Ominimotion-debug
+          name: Ominimotion-Studio-1.0-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
